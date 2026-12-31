@@ -13,7 +13,7 @@ trait Program[A]:
 		given Statements[F] = Statements.getStatement(initHeap)
 		apply
 	def evaluate(initHeap: VarHeap = VarHeap.empty): Either[Throwable, A] =
-		Try(execute[[a] =>> EitherT[Eval, Throwable, a]]().value.value).toEither.flatten
+		Try(execute[[a] =>> EitherT[Eval, Throwable, a]](initHeap).value.value).toEither.flatten
 
 	def len(using e: A =:= String): Program[Int] = new Program[Int]:
 		def apply[F[_]: {Ops, Statements}]: F[Int] = Ops[F].len(e.substituteCo(self[F]))

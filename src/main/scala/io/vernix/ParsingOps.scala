@@ -105,6 +105,44 @@ object ParsingOps:
 			case (Type.BooleanType, Type.BooleanType) => (l.unsafe[Boolean] || r.unsafe[Boolean]).prog
 			case _ => throw new Exception(s"Cannot apply | boolean operator on types ${l.`type`.name} and ${r.`type`.name}")
 
+	def op_neg(a: Prog): Prog =
+		a.`type` match
+			case Type.IntType => a.unsafe[Int].neg.prog
+			case Type.DoubleType => a.unsafe[Double].neg.prog
+			case t => throw new Exception(s"Cannot negate type ${t.name}")
+
+	def op_abs(a: Prog): Prog =
+		a.`type` match
+			case Type.IntType => a.unsafe[Int].abs.prog
+			case Type.DoubleType => a.unsafe[Double].abs.prog
+			case t => throw new Exception(s"Cannot take the absolute value of type ${t.name}")
+
+	def op_not(a: Prog): Prog.Aux[Boolean] =
+		a.`type` match
+			case Type.BooleanType => (!a.unsafe[Boolean]).prog
+			case t => throw new Exception(s"Cannot apply ! boolean operator on type ${t.name}")
+
+	def op_toDouble(a: Prog): Prog.Aux[Double] =
+		a.`type` match
+			case Type.IntType => a.unsafe[Int].toDouble.prog
+			case t => throw new Exception(s"Cannot convert type ${t.name} to Double")
+
+	def op_len(a: Prog): Prog.Aux[Int] =
+		a.`type` match
+			case Type.StringType => a.unsafe[String].len.prog
+			case t => throw new Exception(s"Cannot take the length of type ${t.name}")
+
+	/** The argument of a function that takes `to`. Several arguments are one tuple, and an `Int` is also accepted
+	  * as a `Double`. The result has another type than `to` when the arguments do not fit. */
+	def argument(args: List[Prog], to: Type[?]): Prog =
+		def widen(arg: Prog, to: Type[?]): Prog =
+			if arg.`type` == Type.IntType && to == Type.DoubleType then op_toDouble(arg) else arg
+		args match
+			case List(arg) => widen(arg, to)
+			case _ =>
+				val types = Type.elementTypes(to).filter(_.size == args.size).getOrElse(args.map(_.`type`))
+				tuple(args.zip(types).map(widen))
+
 	def opIf(cond: Prog, ifTrue: Prog, ifFalse: Prog): Prog =
 		cond.`type` match
 			case Type.BooleanType =>

@@ -11,7 +11,7 @@ Interpreter for a scala-like mini programming language
 Requires Scala 3.7 or newer.
 
 ```scala
-libraryDependencies += "io.github.cosmin33" %% "vernix" % "0.1.0"
+libraryDependencies += "io.github.cosmin33" %% "vernix" % "0.2.0"
 ```
 
 Use `%%%` instead of `%%` in Scala.js or cross-built projects.
@@ -110,7 +110,7 @@ Unsafe.unsafe { implicit unsafe =>
 - **Tuples**: Tuple literals, element access, and destructuring `var (a, b) = ...` bindings
 - **Pretty-printer**: Render any program back to source-like text with the `IdentState` interpreter
 - **JSON codec**: Encode and decode programs with Circe via `ProgramCodec`
-- **Comprehensive test suite**: 220 tests covering all major functionality
+- **Comprehensive test suite**: 235 tests covering all major functionality
 
 ## Project Structure
 
@@ -149,7 +149,7 @@ sbt package
 
 Vernix includes a comprehensive test suite using ZIO Test. The test suite covers:
 
-- **Parser** (76 tests): Literals, operators, control flow, functions, tuples, type errors, rendering, and end-to-end programs
+- **Parser** (91 tests): Literals, operators, control flow, functions, tuples, type errors, rendering, and end-to-end programs
 - **Program DSL operations** (27 tests): Arithmetic, string, boolean, comparison operations, type conversions, and sequencing
 - **JSON codec** (28 tests): Round-tripping programs through Circe JSON
 - **Type system** (19 tests): Basic types, complex types, nested types, and type inference

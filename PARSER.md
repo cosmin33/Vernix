@@ -224,6 +224,21 @@ def triple(x: Int) = x * 3
 var result = triple(5)  // result = 15
 ```
 
+Several arguments are passed as one tuple, so `f(a, b)` is the same as `f((a, b))`. An `Int` argument is accepted
+where a `Double` is expected. The opening parenthesis must be on the same line as the name.
+
+#### Predefined Names
+
+A program can use variables and functions that come from outside of it. Give the parser their types, and an
+interpreter that knows them:
+
+```scala
+val names = Map("price" -> "Double", "average" -> "(Double, Int) => Double")
+Parsing.parseUnknown("average(price, 3) * 2", names)
+```
+
+`Parsing.parseProg` does the same and also returns the type of the program.
+
 #### Complete Function Example
 
 ```scala
@@ -487,12 +502,13 @@ From highest to lowest precedence:
 
 1. **Literals and Variables**: `42`, `x`, `true`
 2. **Parentheses**: `( ... )`
-3. **Multiplicative**: `*`, `/`, `%`
-4. **Additive**: `+`, `-`
-5. **Comparison**: `<`, `<=`, `>`, `>=`, `==`, `!=`
-6. **Logical**: `&`, `|`
-7. **Assignment**: `=`
-8. **Control Flow**: `if-then-else`, `while-do`, `repeat-until`
+3. **Unary**: `-x`, `!x`, and the postfix `._1`, `.toDouble`, `.len`
+4. **Multiplicative**: `*`, `/`, `%`
+5. **Additive**: `+`, `-`
+6. **Comparison**: `<`, `<=`, `>`, `>=`, `==`, `!=`
+7. **Logical**: `&` or `&&`, `|` or `||`
+8. **Assignment**: `=`
+9. **Control Flow**: `if-then-else`, `while-do`, `repeat-until`
 
 ## Type System
 

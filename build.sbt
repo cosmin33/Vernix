@@ -1,5 +1,5 @@
 ThisBuild / scalaVersion     := "3.7.2"
-ThisBuild / version          := "0.1.0"
+ThisBuild / version          := "0.2.0"
 ThisBuild / organization     := "io.github.cosmin33"
 ThisBuild / description      := "Interpreter for a scala-like mini programming language"
 ThisBuild / licenses         := List("MIT" -> url("http://opensource.org/licenses/MIT"))
