@@ -1,6 +1,6 @@
 # Vernix - Scala Mini Language Interpreter
 
-Vernix is an interpreter for a Scala-like mini programming language built with Scala 3.7.2, using ZIO, cats, fastparse, and spire libraries. The project provides a DSL for creating programs that can be compiled to expressions and executed.
+Vernix is an interpreter for a Scala-like mini programming language built with Scala 3.7.2, using ZIO, cats, and fastparse libraries. The project provides a DSL for creating programs that can be compiled to expressions and executed.
 
 Always reference these instructions first and fallback to search or bash commands only when you encounter unexpected information that does not match the info here.
 
@@ -24,7 +24,7 @@ Always reference these instructions first and fallback to search or bash command
   ```bash
   sbt package
   ```
-- Expected output: `.jvm/target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
+- Expected output: `.jvm/target/scala-3.7.2/vernix_3-0.1.0.jar`
 
 ### Running Applications
 The project has two main classes:
@@ -89,7 +89,7 @@ sbt compile && sbt "vernixJVM/runMain io.vernix.Expr01" && sbt package
 - Cross-built for the JVM (`vernixJVM`) and Scala.js (`vernixJS`) from the same `src`; tasks such as `compile` and `test` run on both. JS tests need Node.js.
 - Scala version: 3.7.2
 - SBT version: 1.11.5 (via 1.10.6 binaries)
-- Main dependencies: ZIO 2.1.17, ZIO-HTTP 3.0.1, cats-core 2.9.0, fastparse 3.1.1
+- Main dependencies: ZIO 2.1.17, cats-core 2.9.0, fastparse 3.1.1
 - Test framework: ZIO Test (configured but no tests exist)
 
 ### Available SBT Tasks
@@ -136,7 +136,7 @@ Located in `src/main/scala/io/vernix/`:
 
 ### Build Artifact Locations
 - Compiled classes: `.jvm/target/scala-3.7.2/classes/`
-- JAR file: `.jvm/target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
+- JAR file: `.jvm/target/scala-3.7.2/vernix_3-0.1.0.jar`
 - Build cache: `.jvm/target/scala-3.7.2/zinc/`
 
 ### No Linting/Formatting
