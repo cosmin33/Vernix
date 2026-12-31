@@ -46,6 +46,7 @@ end VarHeap
 opaque type VarCtx = List[mutable.Map[String, String]] // variable name -> type name
 object VarCtx:
 	def empty: VarCtx = List(mutable.Map.empty)
+	def of(types: Map[String, String]): VarCtx = List(mutable.Map.from(types))
 
 	extension(self: VarCtx)
 		def nest(): VarCtx = mutable.Map.empty[String, String] :: self

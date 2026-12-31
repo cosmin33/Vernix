@@ -108,7 +108,15 @@ object Ops:
 	given Ops[IdentState] = new Ops[IdentState]:
 		import IdentState.{block, ident}
 
-		def value[A: Type](v: A): IdentState[String] = State.pure(v.toString)
+		def value[A: Type](v: A): IdentState[String] = State.pure:
+			// Not by the class of `v`: in Scala.js an `Int` is also a `Double`.
+			if Type[A].name == "Double" then double(v.asInstanceOf[Double]) else v.toString
+		/** Always with a decimal point and never with an exponent, as the parser needs it. */
+		private def double(d: Double): String =
+			if d.isNaN || d.isInfinite then d.toString
+			else
+				val s = java.math.BigDecimal(d.toString).toPlainString
+				if s.contains(".") then s else s"$s.0"
 		def add[N: {Type, Numeric}](l: IdentState[N], r: IdentState[N]): IdentState[N] =
 			l.flatMap(l => r.map(r => s"($l + $r)"))
 		def sub[N: {Type, Numeric}](l: IdentState[N], r: IdentState[N]): IdentState[N] =

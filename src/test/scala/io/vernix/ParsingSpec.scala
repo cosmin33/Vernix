@@ -249,6 +249,62 @@ object ParsingSpec extends ZIOSpecDefault {
             |""".stripMargin
         assertTrue(run(program) == 4.5)
       }
-    )
+    ),
+    suite("predefined names")(
+      test("a variable and a function from outside can be used, with their types") {
+        val names = Map("price" -> "Double", "average" -> "(Double, Int) => Double")
+        val direct = Program.callFunction[(Double, Int), Double]("average",
+          Program.variable[Double]("price").leftEntuple(Program.value(3).leftEntuple(Program.emptyTuple)))
+        assertTrue(
+          Parsing.parseProg("average(price, 3)", names).map(p => (p.`type`.name, print(p.program))) == Right(("Double", print(direct))),
+          Parsing.parseUnknown("average(price, 3)").isLeft,
+          Parsing.parseUnknown("average(price, true)", names).isLeft
+        )
+      },
+      test("an Int argument is widened, on its own and among others") {
+        val names = Map("f" -> "Double => Double", "g" -> "(Int, Double) => Double")
+        assertTrue(
+          Parsing.parseUnknown("f(2)", names).map(print) == Right("f(2.toDouble)"),
+          Parsing.parseUnknown("g(1, 2)", names).map(print) == Right("g((1, 2.toDouble))"),
+          Parsing.parseUnknown("g(1.0, 2)", names).isLeft
+        )
+      },
+      test("a program may define a predefined name again") {
+        assertTrue(Parsing.parseUnknown("var x = 2\nx + 1", Map("x" -> "String")).map(_.evaluate()) == Right(Right(3)))
+      },
+      test("evaluate uses the heap it is given") {
+        val heap = VarHeap.empty
+        heap.addVariable("x", 41)
+        assertTrue(Parsing.parseUnknown("x + 1", Map("x" -> "Int")).map(_.evaluate(heap)) == Right(Right(42)))
+      }
+    ),
+    suite("the parser reads what the printer writes")(
+      List(
+        "1 + 2.5 * 3 - 4d / 2",
+        "0.00001 * 100000000.0",
+        "var x = -3\nvar y = x\n(y + 1) * 2",
+        "var x = 4\nvar y = -x\nabs(y) + 1.5",
+        "var a = true\nvar b = !a | false & a\nif b then 1 else 2",
+        "def f(p: Int) = { var q = p * 2\n q + 1 }\nf(3) + f(4)",
+        "var t = (1, 2.5, true)\nif t._3 then t._2 else 0.0",
+        "var i = 0\nwhile i < 5 do { i = i + 1 }\ni",
+        "var i = 0\nrepeat { i = i + 2 } until i >= 5\ni"
+      ).map: source =>
+        test(source.replace("\n", "; ")) {
+          val first  = Parsing.parseUnknown(source)
+          val second = first.flatMap(p => Parsing.parseUnknown(print(p)))
+          assertTrue(second.map(print) == first.map(print), first.map(_.evaluate()).exists(_.isRight),
+            second.map(_.evaluate()) == first.map(_.evaluate()))
+        }
+      *
+    ),
+    test("a name and a parenthesis on the next line are two statements") {
+      assertTrue(run("var x = 2\nvar y = x\n(y + 1)") == 3, run("def f(n: Int) = n\nf (2)") == 2)
+    },
+    test("a type annotation must match") {
+      assertTrue(Parsing.parseUnknown("var x: Double = 1.0").isRight, Parsing.parseUnknown("var x: Double = 1").isLeft)
+    }
   )
+
+  private def print(p: Program[?]): String = p.apply[IdentState].runA(0).value
 }
