@@ -24,14 +24,14 @@ Always reference these instructions first and fallback to search or bash command
   ```bash
   sbt package
   ```
-- Expected output: `target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
+- Expected output: `.jvm/target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
 
 ### Running Applications
 The project has two main classes:
 
 1. **Expr01** (Primary demonstration application):
    ```bash
-   sbt "runMain io.vernix.Expr01"
+   sbt "vernixJVM/runMain io.vernix.Expr01"
    ```
    - Demonstrates the Vernix DSL with variables, functions, and compilation
    - Expected output: Shows program stages and result: `28`
@@ -39,7 +39,7 @@ The project has two main classes:
 
 2. **Parsing** (Parser development, currently incomplete):
    ```bash
-   sbt "runMain io.vernix.Parsing"
+   sbt "vernixJVM/runMain io.vernix.Parsing"
    ```
    - Expected output: `Failure(scala.NotImplementedError: an implementation is missing)`
    - Runtime: ~5 seconds
@@ -47,7 +47,7 @@ The project has two main classes:
 ### Interactive Development
 - **Scala Console**: Test Vernix DSL interactively
   ```bash
-  sbt console
+  sbt vernixJVM/console
   ```
   Example usage:
   ```scala
@@ -66,14 +66,14 @@ The project has two main classes:
 After making changes, ALWAYS validate the core functionality:
 
 1. **Compile the project**: `sbt compile` - must succeed
-2. **Run the main demo**: `sbt "runMain io.vernix.Expr01"` - verify output shows result `28`
-3. **Test console access**: Start `sbt console`, import packages, create a simple Program
+2. **Run the main demo**: `sbt "vernixJVM/runMain io.vernix.Expr01"` - verify output shows result `28`
+3. **Test console access**: Start `sbt vernixJVM/console`, import packages, create a simple Program
 4. **Verify package generation**: `sbt package` - JAR should be created
 
 ### Manual Testing Workflow
 ```bash
 # Full validation sequence (takes ~45 seconds total)
-sbt compile && sbt "runMain io.vernix.Expr01" && sbt package
+sbt compile && sbt "vernixJVM/runMain io.vernix.Expr01" && sbt package
 ```
 
 ## Build System Details
@@ -81,11 +81,12 @@ sbt compile && sbt "runMain io.vernix.Expr01" && sbt package
 ### Key Commands and Timing
 - `sbt compile` - 30 seconds - NEVER CANCEL
 - `sbt package` - 5 seconds
-- `sbt "runMain <class>"` - 5-6 seconds
-- `sbt console` - 10 seconds to start
+- `sbt "vernixJVM/runMain <class>"` - 5-6 seconds
+- `sbt vernixJVM/console` - 10 seconds to start
 - `sbt test` - 1-5 seconds (no tests exist)
 
 ### SBT Configuration
+- Cross-built for the JVM (`vernixJVM`) and Scala.js (`vernixJS`) from the same `src`; tasks such as `compile` and `test` run on both. JS tests need Node.js.
 - Scala version: 3.7.2
 - SBT version: 1.11.5 (via 1.10.6 binaries)
 - Main dependencies: ZIO 2.1.17, ZIO-HTTP 3.0.1, cats-core 2.9.0, fastparse 3.1.1
@@ -130,13 +131,13 @@ Located in `src/main/scala/io/vernix/`:
 ### Common Issues
 - **SBT not found**: Install manually using wget method above
 - **Compilation warnings**: Safe to ignore deprecation warnings about `_` vs `?` wildcards
-- **JAR won't run directly**: Use `sbt runMain` instead of `java -jar` (missing classpath)
+- **JAR won't run directly**: Use `sbt vernixJVM/runMain` instead of `java -jar` (missing classpath)
 - **Network issues**: SBT repositories may be inaccessible, use manual installation
 
 ### Build Artifact Locations
-- Compiled classes: `target/scala-3.7.2/classes/`
-- JAR file: `target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
-- Build cache: `target/scala-3.7.2/zinc/`
+- Compiled classes: `.jvm/target/scala-3.7.2/classes/`
+- JAR file: `.jvm/target/scala-3.7.2/vernix_3-0.1.0-SNAPSHOT.jar`
+- Build cache: `.jvm/target/scala-3.7.2/zinc/`
 
 ### No Linting/Formatting
 - **No scalafmt or other formatters configured**
@@ -165,10 +166,10 @@ export PATH=$PATH:$(pwd)/sbt/bin
 
 # 2. Development cycle
 sbt compile                    # 30 seconds - NEVER CANCEL
-sbt "runMain io.vernix.Expr01" # Verify functionality
+sbt "vernixJVM/runMain io.vernix.Expr01" # Verify functionality
 
 # 3. Interactive testing
-sbt console
+sbt vernixJVM/console
 import io.vernix.*
 val prog = Program.value(42) + Program.value(8)
 :quit

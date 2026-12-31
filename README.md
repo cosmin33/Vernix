@@ -6,6 +6,10 @@ Interpreter for a scala-like mini programming language
 
 - **[Parser Documentation](PARSER.md)**: Comprehensive guide to the Vernix parser, including syntax, examples, API usage, and the [rendered output format](PARSER.md#rendered-output-format)
 
+## Platforms
+
+Vernix is cross-built for the JVM and Scala.js from the same sources. `sbt test` runs the tests on both (the Scala.js tests need Node.js); use `sbt vernixJVM/test` or `sbt vernixJS/test` for just one.
+
 ## Quick Start
 
 ### Using the Parser
